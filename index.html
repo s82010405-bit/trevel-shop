@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Сокровища и сувениры Востока</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#1e293b;padding-bottom:85px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f4f5f7;color:#1e293b;padding-bottom:88px}
 header{background:linear-gradient(135deg,#0f766e 0%,#1e3a8a 100%);color:#fff;padding:20px 16px 24px;text-align:center;border-radius:0 0 22px 22px;box-shadow:0 4px 12px rgba(15,118,110,.2);margin-bottom:14px}
 header h1{margin:0;font-size:20px}
 header p{margin:6px 0 0;font-size:13px;opacity:.9}
@@ -15,47 +15,379 @@ header p{margin:6px 0 0;font-size:13px;opacity:.9}
 .filter-btn{background:#fff;color:#334155;border:1px solid #cbd5e1;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
 .filter-btn.active{background:#14b8a6;color:#fff;border-color:#14b8a6}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 15px;max-width:900px;margin:0 auto}
-.card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 4px 10px rgba(0,0,0,.06);display:flex;flex-direction:column;justify-content:space-between}
+.card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 4px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;justify-content:space-between}
 .product-img{width:100%;height:155px;object-fit:cover;border-radius:10px;background:#e5e7eb;margin-bottom:8px}
 .card-title{margin:0 0 4px;font-size:14px;font-weight:600;line-height:1.3}
 .meta{font-size:11px;color:#64748b;margin-bottom:6px}
-.desc{font-size:12px;color:#64748b;margin-bottom:10px}
+.desc{font-size:12px;color:#64748b;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
 .price{font-size:15px;font-weight:700;color:#0f766e}
 .btn-add{background:#14b8a6;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
-.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 16px;box-shadow:0 -4px 12px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;z-index:40}
-.bar-label{font-size:12px;color:#64748b;margin:0 0 2px}
-.bar-total{font-size:16px;font-weight:700;margin:0;color:#0f172a}
-.btn-open{background:#14b8a6;color:#fff;border:none;padding:10px 22px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
-#checkout-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:100;align-items:flex-end;justify-content:center}
-.modal-box{background:#fff;width:100%;max-width:500px;border-radius:22px 22px 0 0;padding:20px 18px 28px;max-height:88vh;overflow-y:auto}
-.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.modal-header h2{margin:0;font-size:18px}
-.close-btn{background:none;border:none;font-size:26px;color:#94a3b8;cursor:pointer}
-.cart-items{background:#f8fafc;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13px}
-.cart-row{display:flex;justify-content:space-between;padding:4px 0}
-input{width:100%;padding:12px;margin-bottom:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;font-size:14px;outline:none}
-.cdek-row{display:flex;gap:8px}
-.btn-cdek{background:#0284c7;color:#fff;border:none;border-radius:12px;padding:0 18px;height:43px;font-weight:600;cursor:pointer}
-.btn-submit{background:#14b8a6;color:#fff;border:none;width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px}
+.btn-add.added{background:#0f766e}
 .status-msg{grid-column:1/-1;text-align:center;padding:30px;color:#64748b}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 16px;box-shadow:0 -4px 14px rgba(0,0,0,.07);display:flex;justify-content:space-between;align-items:center;z-index:40;cursor:pointer}
+.bar-label{font-size:12px;color:#64748b;margin:0 0 2px}
+.bar-total{font-size:17px;font-weight:800;margin:0;color:#0f172a}
+.btn-cart{background:#14b8a6;color:#fff;border:none;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.screen{display:none;position:fixed;inset:0;background:#f4f5f7;z-index:100;flex-direction:column;overflow-y:auto}
+.screen.active{display:flex}
+.sheet{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:120;align-items:flex-end;justify-content:center}
+.sheet.active{display:flex}
+.sheet-box{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px 26px;max-height:85vh;overflow-y:auto}
+.top-nav{background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:10}
+.back-btn{background:#f1f5f9;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:700;cursor:pointer}
+.top-nav h2{margin:0;font-size:18px;flex:1}
+.link-btn{color:#0284c7;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;padding:0}
+.list-pad{padding:12px 14px 100px;display:flex;flex-direction:column;gap:10px}
+.cart-card{background:#fff;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center}
+.cart-img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e5e7eb;flex-shrink:0}
+.cart-info{flex:1;min-width:0}
+.cart-title{font-size:14px;font-weight:600;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qty-box{display:flex;align-items:center;gap:8px;background:#f1f5f9;border-radius:10px;padding:4px 8px}
+.qty-btn{background:none;border:none;font-size:18px;font-weight:700;cursor:pointer;padding:0 4px}
+.del-btn{background:none;border:none;font-size:18px;color:#94a3b8;cursor:pointer;padding:4px}
+.wb-card{background:#fff;border-radius:16px;padding:14px 16px}
+.wb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.wb-head h3{margin:0;font-size:16px}
+.cdek-box{border:2px solid #14b8a6;background:#f0fdfa;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.cdek-tag{background:#00b33c;color:#fff;font-weight:800;font-size:11px;padding:3px 7px;border-radius:6px}
+.pvz-btn{display:flex;align-items:center;gap:10px;padding:10px;background:#f8fafc;border-radius:12px;cursor:pointer;border:1px solid #e2e8f0}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding-top:4px}
+.thumb-item{text-align:center;flex-shrink:0}
+.thumb-item img{width:54px;height:54px;border-radius:10px;object-fit:cover;background:#e5e7eb;display:block}
+.footer-fix{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 16px;border-top:1px solid #e2e8f0;z-index:110}
+.btn-green{background:#10b981;color:#fff;border:none;width:100%;padding:14px 18px;border-radius:14px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.btn-green:disabled{background:#94a3b8}
+input.inp{width:100%;padding:12px;margin-bottom:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;font-size:14px;outline:none}
+.addr-row{display:flex;align-items:flex-start;gap:10px;padding:12px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer}
+#map{width:100%;height:44vh;background:#e2e8f0}
+.map-panel{padding:14px 16px 30px;background:#fff;border-radius:20px 20px 0 0;margin-top:-14px;position:relative;z-index:5;flex:1}
+.search-row{display:flex;gap:8px;margin-bottom:10px}
+.btn-blue{background:#0284c7;color:#fff;border:none;border-radius:12px;padding:0 16px;height:43px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sug-list{max-height:125px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:10px;display:none}
+.sug-item{padding:10px;border-bottom:1px solid #f1f5f9;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
 <header><h1>🕌 Сокровища и сувениры Востока</h1><p>Редкие находки, украшения и ковры</p></header>
 <div id="filters" class="filters"></div>
-<div id="products" class="grid"><div class="status-msg" id="status-box">Загрузка товаров...</div></div><div class="bottom-bar"><div><p class="bar-label">В корзине</p><p class="bar-total"><span id="cart-count">0</span> шт. | <span id="cart-total">0</span> ₽</p></div><button class="btn-open" onclick="openCheckout()">Оформить</button></div>
-<div id="checkout-modal"><div class="modal-box"><div class="modal-header"><h2>Оформление и СДЭК</h2><button class="close-btn" onclick="closeCheckout()">&times;</button></div><div id="cart-list" class="cart-items"></div><div class="cdek-row"><input type="text" id="city" placeholder="Город доставки (СДЭК)"><button class="btn-cdek" onclick="calcCdek()">СДЭК</button></div><div id="cdek-info" style="font-size:13px;font-weight:600;color:#0f766e;margin-bottom:10px"></div><input type="text" id="name" placeholder="Ваше имя"><input type="tel" id="phone" placeholder="Телефон (+7...)"><button id="submit-btn" class="btn-submit" onclick="submitOrder()">Оплатить и заказать</button></div></div>
+<div id="products" class="grid"><div class="status-msg" id="status-box">Загрузка товаров...</div></div>
+<div class="bottom-bar" onclick="openCart()">
+  <div><p class="bar-label" id="bar-count">Корзина пуста</p><p class="bar-total" id="bar-total">0 ₽</p></div>
+  <button class="btn-cart" type="button">🛒 Корзина</button>
+</div>
+<div id="cart-screen" class="screen">
+  <div class="top-nav"><button class="back-btn" onclick="closeScreen('cart-screen')">‹</button><h2>Корзина</h2><button class="link-btn" onclick="clearCart()">Очистить</button></div>
+  <div id="cart-list" class="list-pad"></div>
+  <div class="footer-fix"><button class="btn-green" id="btn-to-checkout" onclick="openCheckout()"><span>Перейти к оформлению</span><span id="cart-sum-btn">0 ₽ ›</span></button></div>
+</div>
+<div id="checkout-screen" class="screen">
+  <div class="top-nav"><button class="back-btn" onclick="closeScreen('checkout-screen')">‹</button><h2>Оформление заказа</h2></div>
+  <div class="list-pad">
+    <div class="wb-card">
+      <div class="wb-head"><h3>Получатель</h3><button class="link-btn" onclick="openSheet('rec-sheet')">Изменить</button></div>
+      <div id="disp-name" style="font-size:14px;font-weight:600">Не указано ФИО</div>
+      <div id="disp-phone" style="font-size:13px;color:#64748b;margin-top:2px">Нажмите «Изменить», чтобы ввести телефон</div>
+    </div>
+    <div class="wb-card">
+      <div class="wb-head"><h3>Доставка СДЭК</h3><span class="cdek-tag">СДЭК</span></div><div class="cdek-box">
+        <div><div id="cdek-days" style="font-size:13px;font-weight:700">Выберите пункт выдачи</div><div style="font-size:11px;color:#64748b">Посылка до ПВЗ</div></div>
+        <div id="cdek-price" style="font-size:15px;font-weight:800;color:#0f766e">— ₽</div>
+      </div>
+      <div class="pvz-btn" onclick="openAddrSheet()">
+        <span style="font-size:20px">📍</span>
+        <div style="flex:1"><div style="font-size:11px;color:#64748b">Пункт выдачи СДЭК</div><div id="disp-pvz" style="font-size:13px;font-weight:600">Выбрать адрес на карте</div></div>
+        <span style="color:#94a3b8;font-weight:700">›</span>
+      </div>
+    </div>
+    <div class="wb-card">
+      <div class="wb-head"><h3>Товары в заказе</h3><span id="chk-count" style="font-size:13px;color:#64748b">0 шт.</span></div>
+      <div id="chk-thumbs" class="thumbs"></div>
+    </div>
+  </div>
+  <div class="footer-fix"><button class="btn-green" id="btn-order" onclick="submitOrder()"><span>Оформить заказ</span><span id="final-sum">0 ₽ ›</span></button></div>
+</div><div id="rec-sheet" class="sheet" onclick="if(event.target===this)closeSheet('rec-sheet')">
+  <div class="sheet-box">
+    <div class="wb-head"><h3>Получатель</h3><button class="back-btn" onclick="closeSheet('rec-sheet')">×</button></div>
+    <input class="inp" id="inp-name" placeholder="Имя и Фамилия">
+    <input class="inp" id="inp-phone" type="tel" placeholder="Телефон (+7 999 000-00-00)">
+    <button class="btn-green" style="justify-content:center" onclick="saveRecipient()">Сохранить</button>
+  </div>
+</div>
+<div id="addr-sheet" class="sheet" onclick="if(event.target===this)closeSheet('addr-sheet')">
+  <div class="sheet-box">
+    <div class="wb-head"><h3>Пункт выдачи СДЭК</h3><button class="back-btn" onclick="closeSheet('addr-sheet')">×</button></div>
+    <div id="addr-list"></div>
+    <button class="btn-green" style="background:#f1f5f9;color:#0284c7;justify-content:center;margin-top:10px" onclick="openMap()">+ Выбрать ПВЗ на карте</button>
+  </div>
+</div>
+<div id="map-screen" class="screen">
+  <div class="top-nav"><button class="back-btn" onclick="closeScreen('map-screen')">‹</button><h2>Адрес и ПВЗ СДЭК</h2></div>
+  <div id="map"></div>
+  <div class="map-panel">
+    <div class="search-row">
+      <input class="inp" style="margin-bottom:0" id="map-city" placeholder="Город (например: Королёв)">
+      <button class="btn-blue" type="button" onclick="findPvz()">Найти ПВЗ</button>
+    </div>
+    <div id="sug-list" class="sug-list"></div>
+    <input class="inp" id="map-addr" placeholder="Адрес ПВЗ СДЭК или улица, дом">
+    <div style="display:flex;gap:8px">
+      <input class="inp" id="map-zip" placeholder="Индекс">
+      <input class="inp" id="map-comm" placeholder="Комментарий / № ПВЗ">
+    </div>
+    <button class="btn-green" style="justify-content:center" onclick="saveMapAddr()">Сохранить пункт выдачи</button>
+  </div>
+</div>
 <script>
+(function(){
+  var u='https://'+'unpkg.com'+'/leaflet@1.9.4/dist/';
+  var l=document.createElement('link');l.rel='stylesheet';l.href=u+'leaflet.css';document.head.appendChild(l);
+  var s1=document.createElement('script');s1.src='https://'+'telegram.org'+'/js/telegram-web-app.js';
+  s1.onload=function(){if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}};
+  document.head.appendChild(s1);
+  var s2=document.createElement('script');s2.src=u+'leaflet.js';document.head.appendChild(s2);
+})();
 var HOST='179.252.208.226.sslip.io',U_CAT='https://'+HOST+'/webhook/shop',U_CDEK='https://'+HOST+'/webhook/cdek',U_ORD='https://'+HOST+'/webhook/order';
-var items=[],curCat='Все',cart=[],sum=0,deliv=0;
-function fixImg(u){var p='https://'+'placehold.co/400x400/e5e7eb/64748b?text=Photo';return(!u||!String(u).trim())?p:String(u).trim().replace(/^http:\/\//i,'https://')}
-async function load(){try{var r=await fetch(U_CAT);if(!r.ok)throw new Error('HTTP '+r.status);var d=await r.json();items=Array.isArray(d)?d:[d];renderF();renderP()}catch(e){document.getElementById('status-box').innerText='Ошибка загрузки: '+e.message}}
-function renderF(){var b=document.getElementById('filters');b.innerHTML='';var c=['Все'];items.forEach(function(i){var k=(i['категория']||'').trim();if(k){var p=k.charAt(0).toUpperCase()+k.slice(1);if(c.indexOf(p)===-1)c.push(p)}});c.forEach(function(x){var btn=document.createElement('button');btn.className='filter-btn'+(x===curCat?' active':'');btn.innerText=x;btn.onclick=function(){curCat=x;renderF();renderP()};b.appendChild(btn)})}
-function renderP(){var g=document.getElementById('products');g.innerHTML='';var fb='https://'+'placehold.co/400x400/e5e7eb/64748b?text=Photo';items.filter(function(i){if(curCat==='Все')return true;var k=(i['категория']||'').trim();return(k.charAt(0).toUpperCase()+k.slice(1))===curCat}).forEach(function(i){var t=i['название']||'Товар',pr=Number(i['цена'])||0,ds=i['описание']||'',sz=i['размер']||'',cl=i['цвет']||'',mt=i['материал']||'';var m=[];if(sz)m.push('Размер: '+sz);if(cl)m.push(cl);if(mt)m.push(mt);var raw=i['фото']||i['ссылка_на_фото']||i['ссылка на доп фото'];var card=document.createElement('div');card.className='card';var top=document.createElement('div');var img=document.createElement('img');img.className='product-img';img.src=fixImg(raw);img.onerror=function(){this.onerror=null;this.src=fb};top.appendChild(img);var h=document.createElement('h3');h.className='card-title';h.innerText=t;top.appendChild(h);if(m.length){var md=document.createElement('div');md.className='meta';md.innerText=m.join(' • ');top.appendChild(md)}if(ds){var dd=document.createElement('div');dd.className='desc';dd.innerText=ds;top.appendChild(dd)}var ft=document.createElement('div');ft.className='card-footer';var sp=document.createElement('span');sp.className='price';sp.innerText=pr.toLocaleString('ru-RU')+' ₽';var btn=document.createElement('button');btn.className='btn-add';btn.innerText='В корзину';btn.onclick=function(){cart.push({title:t,size:sz,price:pr});sum+=pr;document.getElementById('cart-count').innerText=cart.length;document.getElementById('cart-total').innerText=sum.toLocaleString('ru-RU')};ft.appendChild(sp);ft.appendChild(btn);card.appendChild(top);card.appendChild(ft);g.appendChild(card)})}function openCheckout(){if(!cart.length)return alert('Корзина пуста');var l=document.getElementById('cart-list');l.innerHTML='';cart.forEach(function(i){var r=document.createElement('div');r.className='cart-row';var a=document.createElement('span');a.innerText=i.title+(i.size?' ('+i.size+')':'');var b=document.createElement('b');b.innerText=i.price.toLocaleString('ru-RU')+' ₽';r.appendChild(a);r.appendChild(b);l.appendChild(r)});var sr=document.createElement('div');sr.className='cart-row';sr.style.fontWeight='bold';sr.style.marginTop='8px';var sa=document.createElement('span');sa.innerText='Итого товары:';var sb=document.createElement('span');sb.innerText=sum.toLocaleString('ru-RU')+' ₽';sr.appendChild(sa);sr.appendChild(sb);l.appendChild(sr);document.getElementById('checkout-modal').style.display='flex'}
-function closeCheckout(){document.getElementById('checkout-modal').style.display='none'}
-async function calcCdek(){var c=document.getElementById('city').value.trim();if(!c)return alert('Введите город');var inf=document.getElementById('cdek-info');inf.innerText='Считаем СДЭК...';try{var r=await fetch(U_CDEK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:c,count:cart.length})});var d=await r.json();deliv=Number(d.price||0);inf.innerText='Доставка СДЭК: '+deliv+' ₽ ('+(d.days||'2-4 дня')+')'}catch(e){inf.innerText='Ошибка расчёта СДЭК'}}
-async function submitOrder(){var n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim(),c=document.getElementById('city').value.trim();if(!n||!p)return alert('Заполните имя и телефон');var b=document.getElementById('submit-btn');b.innerText='Отправка...';b.disabled=true;try{await fetch(U_ORD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name:n,phone:p,city:c},items:cart,totalSum:sum+deliv})});alert('Заказ оформлен!');cart=[];sum=0;deliv=0;document.getElementById('cart-count').innerText='0';document.getElementById('cart-total').innerText='0';closeCheckout()}catch(e){alert('Ошибка отправки')}finally{b.innerText='Оплатить и заказать';b.disabled=false}}
+var FB='https://'+'placehold.co/400x400/e5e7eb/64748b?text=Photo';
+var NOM='https://'+'nominatim.openstreetmap.org/';
+var items=new Array(),curCat='Все',cart=new Array(),deliv=0;
+var rec=JSON.parse(localStorage.getItem('s_rec')||'{"name":"","phone":""}');
+var addrs=JSON.parse(localStorage.getItem('s_addrs')||'[]');
+var addrIdx=parseInt(localStorage.getItem('s_aidx')||'0',10);
+var map=null,marker=null,pvzLayer=null;
+
+function fixImg(u){
+  if(!u||!String(u).trim())return FB;
+  return String(u).trim().replace(/^http:\/\//i,'https://');
+}
+async function load(){
+  try{
+    var r=await fetch(U_CAT);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var d=await r.json();
+    items=Array.isArray(d)?d:new Array(d);
+    renderF();renderP();
+  }catch(e){
+    document.getElementById('status-box').innerText='Ошибка загрузки: '+e.message;
+  }
+}
+function renderF(){
+  var b=document.getElementById('filters');b.innerHTML='';
+  var c=new Array('Все');
+  items.forEach(function(i){
+    var k=(i['категория']||'').trim();
+    if(k){var p=k.charAt(0).toUpperCase()+k.slice(1);if(c.indexOf(p)===-1)c.push(p);}
+  });
+  c.forEach(function(x){
+    var btn=document.createElement('button');
+    btn.className='filter-btn'+(x===curCat?' active':'');
+    btn.innerText=x;
+    btn.onclick=function(){curCat=x;renderF();renderP();};
+    b.appendChild(btn);
+  });
+}
+function renderP(){
+  var g=document.getElementById('products');g.innerHTML='';
+  items.forEach(function(i,idx){
+    var k=(i['категория']||'').trim();var cap=k?(k.charAt(0).toUpperCase()+k.slice(1)):'';
+    if(curCat!=='Все'&&cap!==curCat)return;
+    var t=i['название']||'Товар',pr=Number(i['цена'])||0,ds=i['описание']||'',sz=i['размер']||'',cl=i['цвет']||'',mt=i['материал']||'';
+    var m=new Array();if(sz)m.push('Размер: '+sz);if(cl)m.push(cl);if(mt)m.push(mt);
+    var raw=i['фото']||i['ссылка_на_фото']||i['ссылка на доп фото']||'';
+    var card=document.createElement('div');card.className='card';
+    var top=document.createElement('div');
+    var img=document.createElement('img');img.className='product-img';img.src=fixImg(raw);
+    img.onerror=function(){this.onerror=null;this.src=FB;};
+    top.appendChild(img);
+    var h=document.createElement('h3');h.className='card-title';h.innerText=t;top.appendChild(h);
+    if(m.length){var md=document.createElement('div');md.className='meta';md.innerText=m.join(' • ');top.appendChild(md);}
+    if(ds){var dd=document.createElement('div');dd.className='desc';dd.innerText=ds;top.appendChild(dd);}
+    var ft=document.createElement('div');ft.className='card-footer';
+    var sp=document.createElement('span');sp.className='price';sp.innerText=pr.toLocaleString('ru-RU')+' ₽';
+    var qty=0;cart.forEach(function(c){if(c.idx===idx)qty=c.qty;});
+    var btn=document.createElement('button');btn.className='btn-add'+(qty>0?' added':'');
+    btn.innerText=qty>0?('В корзине ('+qty+')'):'В корзину';
+    btn.onclick=function(){addCart(idx,t,sz,pr,fixImg(raw));};
+    ft.appendChild(sp);ft.appendChild(btn);card.appendChild(top);card.appendChild(ft);g.appendChild(card);
+  });
+}
+function addCart(idx,title,size,price,img){
+  var f=false;
+  for(var i=0;i<cart.length;i++){if(cart[i].idx===idx){cart[i].qty++;f=true;break;}}
+  if(!f)cart.push({idx:idx,title:title,size:size,price:price,img:img,qty:1});
+  renderP();updBar();
+}
+function totals(){
+  var c=0,s=0;
+  for(var i=0;i<cart.length;i++){c+=cart[i].qty;s+=cart[i].price*cart[i].qty;}
+  return{c:c,s:s};
+}
+function updBar(){
+  var t=totals();
+  document.getElementById('bar-count').innerText=t.c>0?('В корзине: '+t.c+' шт.'):'Корзина пуста';
+  document.getElementById('bar-total').innerText=t.s.toLocaleString('ru-RU')+' ₽';
+}
+function openCart(){renderCart();document.getElementById('cart-screen').classList.add('active');}
+function closeScreen(id){document.getElementById(id).classList.remove('active');}
+function openSheet(id){
+  if(id==='rec-sheet'){document.getElementById('inp-name').value=rec.name;document.getElementById('inp-phone').value=rec.phone;}
+  document.getElementById(id).classList.add('active');
+}
+function closeSheet(id){document.getElementById(id).classList.remove('active');}
+function renderCart(){
+  var box=document.getElementById('cart-list');box.innerHTML='';
+  var t=totals();
+  document.getElementById('cart-sum-btn').innerText=t.s.toLocaleString('ru-RU')+' ₽ ›';
+  document.getElementById('btn-to-checkout').disabled=(t.c===0);
+  if(!cart.length){
+    var em=document.createElement('div');em.className='status-msg';em.innerText='Корзина пуста';box.appendChild(em);return;
+  }
+  cart.forEach(function(it,i){
+    var row=document.createElement('div');row.className='cart-card';
+    var im=document.createElement('img');im.className='cart-img';im.src=it.img;
+    var inf=document.createElement('div');inf.className='cart-info';
+    var tt=document.createElement('p');tt.className='cart-title';tt.innerText=it.title+(it.size?' ('+it.size+')':'');
+    var pr=document.createElement('div');pr.style.cssText='font-size:14px;font-weight:700;color:#0f766e';pr.innerText=(it.price*it.qty).toLocaleString('ru-RU')+' ₽';
+    inf.appendChild(tt);inf.appendChild(pr);
+    var qb=document.createElement('div');qb.className='qty-box';
+    var b1=document.createElement('button');b1.className='qty-btn';b1.innerText='−';b1.onclick=function(){chgQty(i,-1);};
+    var qv=document.createElement('b');qv.innerText=it.qty;var b2=document.createElement('button');b2.className='qty-btn';b2.innerText='+';b2.onclick=function(){chgQty(i,1);};
+    qb.appendChild(b1);qb.appendChild(qv);qb.appendChild(b2);
+    var dl=document.createElement('button');dl.className='del-btn';dl.innerText='🗑';dl.onclick=function(){delCart(i);};
+    row.appendChild(im);row.appendChild(inf);row.appendChild(qb);row.appendChild(dl);
+    box.appendChild(row);
+  });
+}
+function chgQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);renderCart();renderP();updBar();}
+function delCart(i){cart.splice(i,1);renderCart();renderP();updBar();}
+function clearCart(){cart=new Array();renderCart();renderP();updBar();}
+function openCheckout(){
+  if(!cart.length)return;
+  updCheckout();
+  document.getElementById('checkout-screen').classList.add('active');
+  if(addrs[addrIdx])calcCdek(addrs[addrIdx].city);
+}
+function updCheckout(){
+  document.getElementById('disp-name').innerText=rec.name||'Не указано ФИО';
+  document.getElementById('disp-phone').innerText=rec.phone||'Нажмите «Изменить», чтобы ввести телефон';
+  document.getElementById('disp-pvz').innerText=addrs[addrIdx]?addrs[addrIdx].full:'Выбрать адрес на карте';
+  var t=totals();
+  document.getElementById('chk-count').innerText=t.c+' шт.';
+  var th=document.getElementById('chk-thumbs');th.innerHTML='';
+  cart.forEach(function(it){
+    var dv=document.createElement('div');dv.className='thumb-item';
+    var im=document.createElement('img');im.src=it.img;
+    var lb=document.createElement('div');lb.style.cssText='font-size:11px;color:#64748b;margin-top:2px';lb.innerText=it.qty+' шт';
+    dv.appendChild(im);dv.appendChild(lb);th.appendChild(dv);
+  });
+  document.getElementById('final-sum').innerText=(t.s+deliv).toLocaleString('ru-RU')+' ₽ ›';
+}
+ function saveRecipient(){
+  rec.name=document.getElementById('inp-name').value.trim();
+  rec.phone=document.getElementById('inp-phone').value.trim();
+  localStorage.setItem('s_rec',JSON.stringify(rec));
+  closeSheet('rec-sheet');updCheckout();
+}
+function openAddrSheet(){
+  var box=document.getElementById('addr-list');box.innerHTML='';
+  if(!addrs.length){var em=document.createElement('div');em.style.cssText='padding:12px;color:#64748b;font-size:13px';em.innerText='Нет сохранённых адресов';box.appendChild(em);}
+  addrs.forEach(function(a,i){
+    var d=document.createElement('div');d.className='addr-row';
+    var ic=document.createElement('span');ic.innerText=(i===addrIdx?'🔘':'⚪');
+    var tx=document.createElement('div');
+    var l1=document.createElement('div');l1.style.cssText='font-size:14px;font-weight:600';l1.innerText=a.full;
+    var l2=document.createElement('div');l2.style.cssText='font-size:12px;color:#64748b';l2.innerText=a.city;
+    tx.appendChild(l1);tx.appendChild(l2);d.appendChild(ic);d.appendChild(tx);
+    d.onclick=function(){addrIdx=i;localStorage.setItem('s_aidx',String(i));closeSheet('addr-sheet');updCheckout();calcCdek(a.city);};
+    box.appendChild(d);
+  });
+  openSheet('addr-sheet');
+}
+function openMap(){
+  closeSheet('addr-sheet');
+  document.getElementById('map-screen').classList.add('active');
+  setTimeout(function(){
+    if(!window.L){alert('Карта загружается, нажмите ещё раз');return;}
+    if(!map){
+      map=L.map('map').setView(new Array(55.75,37.61),10);
+      L.tileLayer('https://'+'tile.openstreetmap.org'+'/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(map);
+      pvzLayer=L.layerGroup().addTo(map);
+      map.on('click',function(e){revGeo(e.latlng.lat,e.latlng.lng);});
+    }else{map.invalidateSize();}
+  },150);
+}
+async function findPvz(){
+  var city=document.getElementById('map-city').value.trim();if(!city)return;
+  var sug=document.getElementById('sug-list');sug.style.display='block';sug.innerText='Поиск ПВЗ СДЭК...';
+  try{
+    var r1=await fetch(NOM+'search?format=json&limit=1&q='+encodeURIComponent(city+', Россия'));
+    var g=await r1.json();
+    if(g&&g[0]&&map)map.setView(new Array(parseFloat(g[0].lat),parseFloat(g[0].lon)),13);
+    var r2=await fetch(NOM+'search?format=json&limit=8&q='+encodeURIComponent('СДЭК '+city));
+    var pl=await r2.json();
+    if(pvzLayer)pvzLayer.clearLayers();
+    if(!pl||!pl.length){sug.innerText='Нажмите на нужную точку на карте или введите адрес ниже';document.getElementById('map-addr').value='г. '+city+', ПВЗ СДЭК ';return;}
+    sug.innerHTML='';
+    pl.forEach(function(p){
+      var lbl=p.display_name.split(',').slice(0,3).join(', ');
+      var lt=parseFloat(p.lat),ln=parseFloat(p.lon);
+      if(pvzLayer)L.marker(new Array(lt,ln)).addTo(pvzLayer).bindPopup(lbl);
+      var it=document.createElement('div');it.className='sug-item';it.innerText='📍 '+lbl;
+      it.onclick=function(){document.getElementById('map-addr').value=lbl;sug.style.display='none';if(map)map.setView(new Array(lt,ln),16);};
+      sug.appendChild(it);
+    });
+  }catch(e){sug.innerText='Введите адрес вручную ниже';}
+}
+async function revGeo(lt,ln){
+  if(marker)map.removeLayer(marker);
+  marker=L.marker(new Array(lt,ln)).addTo(map);
+  try{
+    var r=await fetch(NOM+'reverse?format=json&lat='+lt+'&lon='+ln);
+    var d=await r.json();
+    if(d&&d.address){
+      var c=d.address.city||d.address.town||d.address.village||'';
+      if(c&&!document.getElementById('map-city').value)document.getElementById('map-city').value=c;
+      document.getElementById('map-addr').value=(c?c+', ':'')+(d.address.road||'')+(d.address.house_number?', д. '+d.address.house_number:'');
+      if(d.address.postcode)document.getElementById('map-zip').value=d.address.postcode;
+    }
+  }catch(e){}
+}
+function saveMapAddr(){var city=document.getElementById('map-city').value.trim(),addr=document.getElementById('map-addr').value.trim(),zip=document.getElementById('map-zip').value.trim(),comm=document.getElementById('map-comm').value.trim();
+  if(!addr){alert('Укажите адрес ПВЗ СДЭК');return;}
+  if(!city)city=addr.split(',')[0].trim();
+  var full=(zip?zip+', ':'')+addr+(comm?' ('+comm+')':'');
+  addrs.unshift({city:city,full:full});addrIdx=0;
+  localStorage.setItem('s_addrs',JSON.stringify(addrs));localStorage.setItem('s_aidx','0');
+  closeScreen('map-screen');updCheckout();calcCdek(city);
+}
+async function calcCdek(city){
+  if(!city)return;var t=totals();
+  document.getElementById('cdek-days').innerText='Считаем СДЭК...';
+  try{
+    var r=await fetch(U_CDEK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:city,count:t.c||1})});
+    var d=await r.json();
+    deliv=Number(d.price||0);
+    document.getElementById('cdek-days').innerText='Доставка СДЭК ('+(d.days||'2-4 дня')+')';
+    document.getElementById('cdek-price').innerText=deliv+' ₽';
+  }catch(e){
+    deliv=0;document.getElementById('cdek-days').innerText='Ошибка расчёта СДЭК';document.getElementById('cdek-price').innerText='— ₽';
+  }
+  updCheckout();
+}
+async function submitOrder(){
+  if(!rec.name||!rec.phone){openSheet('rec-sheet');return;}
+  if(!addrs[addrIdx]){openAddrSheet();return;}
+  var btn=document.getElementById('btn-order');btn.disabled=true;
+  var t=totals(),a=addrs[addrIdx];
+  var ordItems=cart.map(function(it){return{title:it.title,size:it.size,price:it.price,qty:it.qty};});
+  try{
+    var r=await fetch(U_ORD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name:rec.name,phone:rec.phone,city:a.city+' | ПВЗ: '+a.full},items:ordItems,totalSum:t.s+deliv})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    alert('✅ Заказ оформлен!');
+    cart=new Array();deliv=0;closeScreen('checkout-screen');closeScreen('cart-screen');renderP();updBar();
+  }catch(e){
+    alert('Ошибка отправки заказа');
+  }finally{btn.disabled=false;}
+}
 window.addEventListener('DOMContentLoaded',load);
 </script>
 </body>
