@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Сокровища и сувениры Востока</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#1e293b;padding-bottom:85px}
+header{background:linear-gradient(135deg,#0f766e 0%,#1e3a8a 100%);color:#fff;padding:20px 16px 24px;text-align:center;border-radius:0 0 22px 22px;box-shadow:0 4px 12px rgba(15,118,110,.2);margin-bottom:14px}
+header h1{margin:0;font-size:20px}
+header p{margin:6px 0 0;font-size:13px;opacity:.9}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 15px 14px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter-btn{background:#fff;color:#334155;border:1px solid #cbd5e1;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.filter-btn.active{background:#14b8a6;color:#fff;border-color:#14b8a6}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 15px;max-width:900px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 4px 10px rgba(0,0,0,.06);display:flex;flex-direction:column;justify-content:space-between}
+.product-img{width:100%;height:155px;object-fit:cover;border-radius:10px;background:#e5e7eb;margin-bottom:8px}
+.card-title{margin:0 0 4px;font-size:14px;font-weight:600;line-height:1.3}
+.meta{font-size:11px;color:#64748b;margin-bottom:6px}
+.desc{font-size:12px;color:#64748b;margin-bottom:10px}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.price{font-size:15px;font-weight:700;color:#0f766e}
+.btn-add{background:#14b8a6;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 16px;box-shadow:0 -4px 12px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;z-index:40}
+.bar-label{font-size:12px;color:#64748b;margin:0 0 2px}
+.bar-total{font-size:16px;font-weight:700;margin:0;color:#0f172a}
+.btn-open{background:#14b8a6;color:#fff;border:none;padding:10px 22px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
+#checkout-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:100;align-items:flex-end;justify-content:center}
+.modal-box{background:#fff;width:100%;max-width:500px;border-radius:22px 22px 0 0;padding:20px 18px 28px;max-height:88vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-header h2{margin:0;font-size:18px}
+.close-btn{background:none;border:none;font-size:26px;color:#94a3b8;cursor:pointer}
+.cart-items{background:#f8fafc;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13px}
+.cart-row{display:flex;justify-content:space-between;padding:4px 0}
+input{width:100%;padding:12px;margin-bottom:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;font-size:14px;outline:none}
+.cdek-row{display:flex;gap:8px}
+.btn-cdek{background:#0284c7;color:#fff;border:none;border-radius:12px;padding:0 18px;height:43px;font-weight:600;cursor:pointer}
+.btn-submit{background:#14b8a6;color:#fff;border:none;width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px}
+.status-msg{grid-column:1/-1;text-align:center;padding:30px;color:#64748b}
+</style>
+</head>
+<body>
+<header><h1>🕌 Сокровища и сувениры Востока</h1><p>Редкие находки, украшения и ковры</p></header>
+<div id="filters" class="filters"></div>
+<div id="products" class="grid"><div class="status-msg" id="status-box">Загрузка товаров...</div></div><div class="bottom-bar"><div><p class="bar-label">В корзине</p><p class="bar-total"><span id="cart-count">0</span> шт. | <span id="cart-total">0</span> ₽</p></div><button class="btn-open" onclick="openCheckout()">Оформить</button></div>
+<div id="checkout-modal"><div class="modal-box"><div class="modal-header"><h2>Оформление и СДЭК</h2><button class="close-btn" onclick="closeCheckout()">&times;</button></div><div id="cart-list" class="cart-items"></div><div class="cdek-row"><input type="text" id="city" placeholder="Город доставки (СДЭК)"><button class="btn-cdek" onclick="calcCdek()">СДЭК</button></div><div id="cdek-info" style="font-size:13px;font-weight:600;color:#0f766e;margin-bottom:10px"></div><input type="text" id="name" placeholder="Ваше имя"><input type="tel" id="phone" placeholder="Телефон (+7...)"><button id="submit-btn" class="btn-submit" onclick="submitOrder()">Оплатить и заказать</button></div></div>
+<script>
+var HOST='179.252.208.226.sslip.io',U_CAT='https://'+HOST+'/webhook/shop',U_CDEK='https://'+HOST+'/webhook/cdek',U_ORD='https://'+HOST+'/webhook/order';
+var items=[],curCat='Все',cart=[],sum=0,deliv=0;
+function fixImg(u){var p='https://'+'placehold.co/400x400/e5e7eb/64748b?text=Photo';return(!u||!String(u).trim())?p:String(u).trim().replace(/^http:\/\//i,'https://')}
+async function load(){try{var r=await fetch(U_CAT);if(!r.ok)throw new Error('HTTP '+r.status);var d=await r.json();items=Array.isArray(d)?d:[d];renderF();renderP()}catch(e){document.getElementById('status-box').innerText='Ошибка загрузки: '+e.message}}
+function renderF(){var b=document.getElementById('filters');b.innerHTML='';var c=['Все'];items.forEach(function(i){var k=(i['категория']||'').trim();if(k){var p=k.charAt(0).toUpperCase()+k.slice(1);if(c.indexOf(p)===-1)c.push(p)}});c.forEach(function(x){var btn=document.createElement('button');btn.className='filter-btn'+(x===curCat?' active':'');btn.innerText=x;btn.onclick=function(){curCat=x;renderF();renderP()};b.appendChild(btn)})}
+function renderP(){var g=document.getElementById('products');g.innerHTML='';var fb='https://'+'placehold.co/400x400/e5e7eb/64748b?text=Photo';items.filter(function(i){if(curCat==='Все')return true;var k=(i['категория']||'').trim();return(k.charAt(0).toUpperCase()+k.slice(1))===curCat}).forEach(function(i){var t=i['название']||'Товар',pr=Number(i['цена'])||0,ds=i['описание']||'',sz=i['размер']||'',cl=i['цвет']||'',mt=i['материал']||'';var m=[];if(sz)m.push('Размер: '+sz);if(cl)m.push(cl);if(mt)m.push(mt);var raw=i['фото']||i['ссылка_на_фото']||i['ссылка на доп фото'];var card=document.createElement('div');card.className='card';var top=document.createElement('div');var img=document.createElement('img');img.className='product-img';img.src=fixImg(raw);img.onerror=function(){this.onerror=null;this.src=fb};top.appendChild(img);var h=document.createElement('h3');h.className='card-title';h.innerText=t;top.appendChild(h);if(m.length){var md=document.createElement('div');md.className='meta';md.innerText=m.join(' • ');top.appendChild(md)}if(ds){var dd=document.createElement('div');dd.className='desc';dd.innerText=ds;top.appendChild(dd)}var ft=document.createElement('div');ft.className='card-footer';var sp=document.createElement('span');sp.className='price';sp.innerText=pr.toLocaleString('ru-RU')+' ₽';var btn=document.createElement('button');btn.className='btn-add';btn.innerText='В корзину';btn.onclick=function(){cart.push({title:t,size:sz,price:pr});sum+=pr;document.getElementById('cart-count').innerText=cart.length;document.getElementById('cart-total').innerText=sum.toLocaleString('ru-RU')};ft.appendChild(sp);ft.appendChild(btn);card.appendChild(top);card.appendChild(ft);g.appendChild(card)})}function openCheckout(){if(!cart.length)return alert('Корзина пуста');var l=document.getElementById('cart-list');l.innerHTML='';cart.forEach(function(i){var r=document.createElement('div');r.className='cart-row';var a=document.createElement('span');a.innerText=i.title+(i.size?' ('+i.size+')':'');var b=document.createElement('b');b.innerText=i.price.toLocaleString('ru-RU')+' ₽';r.appendChild(a);r.appendChild(b);l.appendChild(r)});var sr=document.createElement('div');sr.className='cart-row';sr.style.fontWeight='bold';sr.style.marginTop='8px';var sa=document.createElement('span');sa.innerText='Итого товары:';var sb=document.createElement('span');sb.innerText=sum.toLocaleString('ru-RU')+' ₽';sr.appendChild(sa);sr.appendChild(sb);l.appendChild(sr);document.getElementById('checkout-modal').style.display='flex'}
+function closeCheckout(){document.getElementById('checkout-modal').style.display='none'}
+async function calcCdek(){var c=document.getElementById('city').value.trim();if(!c)return alert('Введите город');var inf=document.getElementById('cdek-info');inf.innerText='Считаем СДЭК...';try{var r=await fetch(U_CDEK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:c,count:cart.length})});var d=await r.json();deliv=Number(d.price||0);inf.innerText='Доставка СДЭК: '+deliv+' ₽ ('+(d.days||'2-4 дня')+')'}catch(e){inf.innerText='Ошибка расчёта СДЭК'}}
+async function submitOrder(){var n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim(),c=document.getElementById('city').value.trim();if(!n||!p)return alert('Заполните имя и телефон');var b=document.getElementById('submit-btn');b.innerText='Отправка...';b.disabled=true;try{await fetch(U_ORD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name:n,phone:p,city:c},items:cart,totalSum:sum+deliv})});alert('Заказ оформлен!');cart=[];sum=0;deliv=0;document.getElementById('cart-count').innerText='0';document.getElementById('cart-total').innerText='0';closeCheckout()}catch(e){alert('Ошибка отправки')}finally{b.innerText='Оплатить и заказать';b.disabled=false}}
+window.addEventListener('DOMContentLoaded',load);
+</script>
+</body>
+</html>
