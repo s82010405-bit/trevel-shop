@@ -382,8 +382,13 @@ async function submitOrder(){
   try{
     var r=await fetch(U_ORD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name:rec.name,phone:rec.phone,city:a.city+' | ПВЗ: '+a.full},items:ordItems,totalSum:t.s+deliv})});
     if(!r.ok)throw new Error('HTTP '+r.status);
-    alert('✅ Заказ оформлен!');
+    var res=await r.json();
     cart=new Array();deliv=0;closeScreen('checkout-screen');closeScreen('cart-screen');renderP();updBar();
+    if(res&&res.paymentUrl){
+      if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.openLink(res.paymentUrl);}else{window.location.href=res.paymentUrl;}
+    }else{
+      alert('✅ Заказ '+(res.orderId||'')+' оформлен! Мы свяжемся с вами для подтверждения.');
+    }
   }catch(e){
     alert('Ошибка отправки заказа');
   }finally{btn.disabled=false;}
