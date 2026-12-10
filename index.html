@@ -51,9 +51,7 @@
       display: block;
       width: 100%;
       height: auto;
-      max-height: 340px;
-      object-fit: cover;
-      object-position: center;
+    
     }
 
     .container {
@@ -704,6 +702,9 @@
         <div class="input-group" style="margin-bottom: 0;">
           <label for="custPvz">Удобный пункт выдачи СДЭК (адрес ПВЗ) *</label>
           <input type="text" id="custPvz" class="input-field" placeholder="Улица, дом или ориентир пункта выдачи СДЭК" required />
+          <button type="button" onclick="openCdekMap()" style="margin-top: 8px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--emerald); background: #fff; color: var(--emerald); font-size: 13px; font-weight: 700; cursor: pointer;">
+            🗺 Посмотреть пункты выдачи СДЭК на карте
+          </button>
         </div>
       </div>
 
@@ -870,22 +871,37 @@
       }
     }
 
-    function renderDynamicCategories() {
+   function renderDynamicCategories() {
       const bar = document.getElementById('categoryBar');
       const baseCats = ['Все', 'Ковры', 'Футболки', 'Украшения'];
-      const foundCats = new Set(baseCats);
+      const mapCats = new Map();
 
+      baseCats.forEach(c => mapCats.set(c.toLowerCase(), c));
       allProducts.forEach(p => {
-        if (p.category) foundCats.add(p.category);
+        if (p.category) {
+          const key = p.category.trim().toLowerCase();
+          if (!mapCats.has(key)) {
+            const formatted = p.category.trim().charAt(0).toUpperCase() + p.category.trim().slice(1);
+            mapCats.set(key, formatted);
+          }
+        }
       });
 
       bar.innerHTML = '';
-      foundCats.forEach(cat => {
-        const btn = document.createElement('button');btn.className = 'cat-btn' + (cat === currentCategory ? ' active' : '');
+      mapCats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn' + (cat.toLowerCase() === currentCategory.toLowerCase() ? ' active' : '');
         btn.textContent = cat;
         btn.onclick = () => selectCategory(cat, btn);
         bar.appendChild(btn);
       });
+    }
+
+    function openCdekMap() {
+      const city = document.getElementById('custCity').value.trim();
+      const query = encodeURIComponent(city ? `СДЭК пункт выдачи ${city}` : 'СДЭК пункт выдачи');
+      const mapUrl = 'https://' + 'yandex.ru/maps/?text=' + query;
+      window.open(mapUrl, '_blank');
     }
 
     function selectCategory(cat, btnEl) {
