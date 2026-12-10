@@ -1126,12 +1126,12 @@
       }
     }
 
-    function setupPhoneMask() {
-      const input = document.getElementById('custPhone');function formatRuPhone(rawVal) {
+ function setupPhoneMask() {
+      const input = document.getElementById('custPhone');
+
+      function formatRuPhone(rawVal) {
         let digits = rawVal.replace(/\D/g, '');
-        if (digits.startsWith('7') || digits.startsWith('8')) {
-          digits = digits.slice(1);
-        }
+        if (digits.startsWith('7') || digits.startsWith('8')) digits = digits.slice(1);
         digits = digits.slice(0, 10);
 
         let result = '+7 (';
@@ -1146,19 +1146,11 @@
       }
 
       input.addEventListener('focus', () => {
-        if (!input.value || input.value.length < 4) {
-          input.value = '+7 (';
-        }
+        if (!input.value || input.value.length < 4) input.value = '+7 (';
       });
-
-      input.addEventListener('input', () => {
-        input.value = formatRuPhone(input.value);
-      });
-
+      input.addEventListener('input', () => { input.value = formatRuPhone(input.value); });
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && input.value.length <= 4) {
-          e.preventDefault();
-        }
+        if (e.key === 'Backspace' && input.value.length <= 4) e.preventDefault();
       });
     }
 
@@ -1169,12 +1161,58 @@
       const city = document.getElementById('custCity').value.trim();
       const pvz = document.getElementById('custPvz').value.trim();
 
-      const phoneDigits = phone.replace(/\D/g, '');
-      if (!name) return alert('Пожалуйста, укажите ФИО получателя.');
-      if (phoneDigits.length < 11) return alert('Пожалуйста, введите полный номер телефона (10 цифр после +7).');
-      if (!city || !pvz) return alert('Пожалуйста, укажите город и пункт выдачи СДЭК.');
+      if (!name) return alert('Укажите ФИО получателя.');
+      if (phone.replace(/\D/g, '').length < 11) return alert('Введите полный номер телефона.');
+      if (!city || !pvz) return alert('Укажите город и пункт выдачи СДЭК.');
 
       const btn = document.getElementById('submitOrderBtn');
-      btn.disabled = true;</script>
+      btn.disabled = true;
+      btn.textContent = 'Формируем счёт...';
+
+      const totalSum = cart.reduce((acc, item) => acc + item.product.price * item.qty, 0);
+      const payload = {
+        customer: { name, phone, email, city, pvz, deliveryNote: 'Доставка СДЭК включена в стоимость' },
+        items: cart.map(c => ({ id: c.product.id, name: c.product.name, size: c.product.size, price: c.product.price, qty: c.qty, sum: c.product.price * c.qty })),
+        totalSum,
+        returnUrl: window.location.origin + window.location.pathname
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/webhook/order`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        cart.length = 0;
+        updateFloatingCart();
+        closeModal('checkoutModal');
+
+        const payLink = result.PaymentURL || result.paymentUrl || '';
+        if (payLink && payLink.startsWith('http')) {
+          window.location.href = payLink;
+        } else {
+          document.getElementById('successOrderNumber').textContent = result.orderId ? `Номер заказа: №${result.orderId}` : '';
+          openModal('successModal');
+        }
+      } catch (err) {
+        alert('Ошибка соединения с сервером. Напишите продавцу в Telegram.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💳 Оплатить через T-Pay / Картой';
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('open');
+      if (id === 'productModal') { const vid = el.querySelector('video'); if (vid) vid.pause(); }
+      if (!document.querySelector('.modal-backdrop.open')) document.body.style.overflow = '';
+    }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+    function openLegalModal() { openModal('legalModal'); }
+    function formatPrice(num) { return Number(num || 0).toLocaleString('ru-RU'); }function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  </script>
 </body>
 </html>
