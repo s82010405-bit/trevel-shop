@@ -799,7 +799,7 @@
       loadProducts();
     });
 
-    function normalizeProduct(raw, idx) {
+   function normalizeProduct(raw, idx) {
       const name = (raw['название'] || raw.name || raw.title || 'Товар без названия').trim();
       const category = (raw['категория'] || raw.category || 'Разное').trim();
       const description = (raw['описание'] || raw.description || '').trim();
@@ -811,20 +811,29 @@
       const stockRaw = String(raw['остаток'] || raw.stock || '1').replace(/[^\d]/g, '');
       const stock = parseInt(stockRaw, 10) || 0;
 
-      const mainPhoto = (raw['ссылка_на_фото'] || raw['фото'] || raw.photo || raw.image || '').trim();
-      const extraRaw = (raw['доп_фото'] || raw.extra_photos || '').trim();
-      const videoUrl = (raw['видео'] || raw.video || '').trim();
+      const photoSources = [
+        raw['ссылка_на_фото'],
+        raw['ссылка_на_фото2'],
+        raw['ссылка_на_фото3'],
+        raw['ссылка_на_фото4'],
+        raw['доп_фото'],
+        raw['фото'],
+        raw.photo,
+        raw.image
+      ].filter(Boolean).join(' ');
 
+      const urlMatches = photoSources.match(/https?:\/\/[^\s,;"]+/g) || [];
       const photos = [];
-      if (mainPhoto && mainPhoto.startsWith('http')) photos.push(mainPhoto);
-      if (extraRaw) {
-        extraRaw.split(/[\n,;]+/).forEach(u => {
-          const clean = u.trim();
-          if (clean && clean.startsWith('http') && !photos.includes(clean)) {
-            photos.push(clean);
-          }
-        });
-      }
+      urlMatches.forEach(u => {
+        const clean = u.trim();
+        if (clean && !photos.includes(clean)) {
+          photos.push(clean);
+        }
+      });
+
+      const videoRaw = String(raw['видео'] || raw['ссылка_на_видео'] || raw.video || '').trim();
+      const videoMatch = videoRaw.match(/https?:\/\/[^\s,;"]+/);
+      const video = videoMatch ? videoMatch[0] : '';
 
       return {
         id: raw.id || `item_${idx}_${name.slice(0, 10)}`,
@@ -837,10 +846,9 @@
         material,
         stock,
         photos,
-        video: videoUrl.startsWith('http') ? videoUrl : ''
+        video
       };
     }
-
     async function loadProducts() {
       const grid = document.getElementById('productsGrid');
       try {
